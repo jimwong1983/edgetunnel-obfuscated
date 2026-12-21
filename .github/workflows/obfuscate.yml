@@ -61,11 +61,19 @@ jobs:
           fi
           echo "✅ Obfuscation successful"
 
+      - name: 📦 Build Cloudflare Pages upload package (cfoo-e8q)
+        run: |
+          # 主上的 CF Pages 项目 cfoo-e8q 是「直接上传」类型：上传的 zip 根目录只要一个 _worker.js
+          # KV 绑定、UUID 等环境变量都留在 CF 后台项目设置里，不放这里
+          rm -rf pages && mkdir -p pages && cp _worker.js pages/_worker.js
+          rm -f cfoo-e8q-pages.zip && (cd pages && zip -q -9 ../cfoo-e8q-pages.zip _worker.js)
+          ls -l cfoo-e8q-pages.zip
+
       - name: 📝 Commit obfuscated code
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           branch: main
           commit_message: "🔐 Auto-obfuscate: update edgetunnel worker [skip ci]"
           commit_author: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
-          file_pattern: "_worker.js origin.js"
+          file_pattern: "_worker.js origin.js cfoo-e8q-pages.zip"
           push_options: "--force-with-lease"
